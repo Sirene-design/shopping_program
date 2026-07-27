@@ -1,4 +1,5 @@
-class Cart:
+from ownable import Ownable
+class Cart(Ownable):
     from item_manager import show_items
 
     def __init__(self, owner):
@@ -19,7 +20,15 @@ class Cart:
 
     def check_out(self):
         if self.owner.wallet.balance < self.total_amount():
-            pass    # check_outメソッドをコーディングする際はpassは削除してください。
+            return
+        total = self.total_amount()
+        for item in self.items:
+            item.owner.wallet.deposit(item.price)
+            item.set_owner(self.owner)
+            
+        self.owner.wallet.withdraw(total)
+        
+        self.items = []   # check_outメソッドをコーディングする際はpassは削除してください。
         # 要件
         #   - カートの中身（Cart#items）のすべてのアイテムの購入金額が、カートのオーナーのウォレットからアイテムのオーナーのウォレットに移されること。
         #   - カートの中身（Cart#items）のすべてのアイテムのオーナー権限が、カートのオーナーに移されること。
